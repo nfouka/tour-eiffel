@@ -1,0 +1,37 @@
+# À chaque envoi sur main : publie la page sur GitHub Pages.
+name: Publier
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Préparer la page
+        run: |
+          mkdir _site
+          cp apercu.jpg _site/
+          if ls *.html >/dev/null 2>&1; then cp *.html _site/; fi
+          if [ ! -f _site/index.html ]; then
+            echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Tour Eiffel 3D</title><body style="margin:0;background:#0a0d18;color:#fff;font:20px sans-serif;text-align:center"><img src="apercu.jpg" alt="" style="max-width:100%;max-height:80vh"><p>Première version en préparation.' > _site/index.html
+          fi
+      - uses: actions/upload-pages-artifact@v5
+      - id: pages
+        uses: actions/deploy-pages@v5
