@@ -1,0 +1,66 @@
+// Tour : socles de pierre, deuxième étage, sommet vitré, ascenseurs en mouvement, escaliers ; puis le parvis.
+{
+  const { M4, B, fuse, paint, glow } = decor, random = rng(3501);
+  const stone = mat({ color: 0xc9bb9e, roughness: 0.92 }), rail = mat({ color: 0x5d4f42, roughness: 0.7 }), deck = mat({ color: 0x77706a, roughness: 0.9 });
+  const iron = (x, y, z, sx, sy, sz, lod = 0) => box(matIron, x, y, z, sx, sy, sz, { color: ironColor(y, random), lod });
+  const sides = f => { for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); f((x, n) => [x * c + n * s, -x * s + n * c], a); } };
+
+  // Socles en maçonnerie sous chacun des seize montants.
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const a of [0, 1]) for (const b of [0, 1]) {
+    const x = sx * (a ? 61.4 : 36.2), z = sz * (b ? 61.4 : 36.2);
+    box(stone, x, 0.35, z, 8.6, 0.7, 8.6); inst('comble', stone, M4(x, 1.6, z, 7.4, 1.8, 7.4)); iron(x, 2.75, z, 3.4, 0.5, 3.4);
+    addWall(x - 4.3, z - 4.3, x + 4.3, z + 4.3, 0, 3.2);
+  }
+
+  const glazing = mat({ map: canvasTex(256, 64, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ffd08a'); g.addColorStop(1, '#8a5528'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#3d2f26'; for (let x = 0; x < w; x += 32) ctx.fillRect(x, 0, 4, h); ctx.fillRect(0, 0, w, 5); ctx.fillRect(0, 40, w, 3); ctx.fillRect(0, 60, w, 4);
+  }), emissive: 0xffa858, emissiveIntensity: 0.35, roughness: 0.25 });
+  const mesh = mat({ map: canvasTex(64, 64, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h); ctx.strokeStyle = '#47392f'; ctx.lineWidth = 3.5;
+    for (const [a, b, c, d] of [[0, 0, 64, 64], [64, 0, 0, 64]]) { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
+  }, { repeat: [60, 4] }), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.8 }); mesh.userData.noShadow = true;
+  const railing = mat({ map: mesh.map.clone(), alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.8 }); railing.userData.noShadow = true;
+  railing.map.repeat.set(180, 10);
+  const balustrade = (y, half, high) => sides((p, a) => {
+    for (const h of [0.15, 1.1]) { const [x, z] = p(0, half); iron(x, y + h, z, a % Math.PI ? 0.1 : half * 2, 0.1, a % Math.PI ? half * 2 : 0.1); }
+    for (let t = -half; t <= half + 0.01; t += half / 12) { const [x, z] = p(t, half); iron(x, y + high / 2, z, 0.1, high, 0.1, 1); }
+    const [x, z] = p(0, half); box(railing, x, y + high / 2, z, half * 2, high, 0.02, { ry: a, lod: 2 });
+    const [x0, z0] = p(-half, half), [x1, z1] = p(half, half); addWall(Math.min(x0, x1) - 0.15, Math.min(z0, z1) - 0.15, Math.max(x0, x1) + 0.15, Math.max(z0, z1) + 0.15, y - 0.3, y + high);
+  });
+
+  // Deuxième étage : galerie, corniche à consoles, pavillon vitré à deux niveaux.
+  box(deck, 0, 115.45, 0, 41, 0.5, 41); addFloor(-20.5, -20.5, 20.5, 20.5, 115.7); balustrade(115.7, 20.4, 2.4);
+  box(deck, 0, 120.35, 0, 30, 0.4, 30); addFloor(-15, -15, 15, 15, 120.55); balustrade(120.55, 14.9, 1.5);
+  sides((p, a) => {
+    const turned = a % Math.PI > 0.1, strip = (n, y, w, h, d) => { const [x, z] = p(0, n); iron(x, y, z, turned ? d : w, h, turned ? w : d); };
+    strip(20.6, 114.7, 41.4, 1.5, 0.35); strip(20.8, 115.5, 42, 0.3, 0.7); strip(15.1, 120.3, 30.4, 0.7, 0.4);
+    for (let t = -20; t <= 20; t += 2.5) { const [x0, z0] = p(t * 0.9, 17.9), [x1, z1] = p(t, 20.6); beam(matIron, x0, 111.8, z0, x1, 114.6, z1, 0.22, 0.3, { color: ironColor(113, random), lod: 1 }); }
+    for (const s of [-1, 1]) {
+      const [x, z] = p(s * 6.6, 11.6); box(glazing, x, 117.9, z, turned ? 0.3 : 8.4, 4.4, turned ? 8.4 : 0.3);
+      const [u, v] = p(s * 6.6, 10); addWall(Math.min(x, u) - (turned ? 0 : 4.2), Math.min(z, v) - (turned ? 4.2 : 0), Math.max(x, u) + (turned ? 0 : 4.2), Math.max(z, v) + (turned ? 4.2 : 0), 115.7, 120);
+    }
+    const [x, z] = p(0, 7.6); box(glazing, x, 122.6, z, turned ? 0.3 : 15, 3.8, turned ? 15 : 0.3);
+    for (const t of [-15, -9, -3, 3, 9, 15]) { const [u, v] = p(t, 19.4); cyl(rail, u, 116.3, v, 0.09, 1.2, { lod: 2 }); box(rail, u, 117.05, v, 0.3, 0.34, 0.75, { ry: a, lod: 2 }); }
+    for (let k = 0; k < 9; k++) { const [u, v] = p((random() - 0.5) * 36, 14 + random() * 4.5); decor.passant(u, v, random, false, 115.7); }
+  });
+  inst('comble', deck, M4(0, 125.2, 0, 17, 1.4, 17));
+
+  // Bord de la galerie du sommet : chapelet de petits murs le long de l'octogone.
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4 + Math.PI / 8;
+    for (let t = -3.1; t <= 3.1; t += 0.31) {
+      const x = Math.sin(a) * 7.45 + Math.cos(a) * t, z = Math.cos(a) * 7.45 - Math.sin(a) * t;
+      addWall(x - 0.18, z - 0.18, x + 0.18, z + 0.18, 276, 279.5);
+    }
+  }
+
+  // Sommet : galerie grillagée et cabine éclairée.
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4 + Math.PI / 8, n = 7.55, w = 6.2;
+    box(mesh, Math.sin(a) * n, 277.7, Math.cos(a) * n, w, 3.2, 0.03, { ry: a, lod: 1 }); box(glazing, Math.sin(a) * 4.15, 277.9, Math.cos(a) * 4.15, 3.45, 2.5, 0.1, { ry: a });
+    for (const y of [276.3, 277.3, 279.4]) box(matIron, Math.sin(a) * n, y, Math.cos(a) * n, w, 0.12, 0.12, { ry: a, color: ironColor(y, random) });
+    box(matIron, Math.sin(a) * 5.9, 281.1, Math.cos(a) * 5.9, 4.9, 0.1, 0.1, { ry: a, color: ironColor(281, random) });
+  }
+
+}

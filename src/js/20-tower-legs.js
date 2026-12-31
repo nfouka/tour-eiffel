@@ -138,10 +138,10 @@
               mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0) discard;`);
     }, 'lattice-depth');
   }
-  matIron = mat({ roughness: 0.62, metalness: 0.25 });
+  matIron = mat({ roughness: 0.68, metalness: 0.08 });
   matLattice = mat({
-    roughness: 0.62,
-    metalness: 0.25,
+    roughness: 0.68,
+    metalness: 0.08,
     side: THREE.DoubleSide,
     alphaToCoverage: true,
     transparent: false
@@ -214,7 +214,7 @@
           const direction = b.clone().sub(a).normalize();
           const extendedA = a.clone().addScaledVector(direction, -0.15);
           const extendedB = b.clone().addScaledVector(direction, 0.15);
-          const size = THREE.MathUtils.lerp(0.95, 0.60, (y0 + y1) / 2 / 116);
+          const size = THREE.MathUtils.lerp(1.45, 1.0, (y0 + y1) / 2 / 116);
           const color = ironColor((y0 + y1) / 2, towerRandom);
           beamBetween(matIron, extendedA, extendedB, size, size, { color, lod: 0 });
           const outward = [
@@ -251,7 +251,7 @@
           const t0 = top[face];
           const t1 = top[next];
           const normal = faceNormal(b0, b1);
-          const width = THREE.MathUtils.lerp(1.0, 0.7, (y0 + y1) / 2 / 116);
+          const width = THREE.MathUtils.lerp(1.25, 1.0, (y0 + y1) / 2 / 116);
           truss(matIron, b0.toArray(), t1.toArray(), width, width / 2, normal.toArray(), {
             random: towerRandom,
             lod: 0
