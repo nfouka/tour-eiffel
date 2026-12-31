@@ -9,9 +9,11 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * world;
 }`;
   const skyFragment = `
-varying vec3 vWorldPosition;
-const vec3 SUN = ${sunGLSL};
-const float PI = 3.141592653589793;
+    varying vec3 vWorldPosition;
+    uniform float uEnvironment;
+    uniform vec3 uGroundColor;
+    const vec3 SUN = ${sunGLSL};
+    const float PI = 3.141592653589793;
 const float R_PLANET = 6360000.0;
 const float R_ATMO = 6420000.0;
 const vec3 BETA_R = vec3(5.802e-6, 13.558e-6, 33.1e-6);
@@ -128,10 +130,18 @@ void main() {
   float pinkBand = smoothstep(0.0, 0.0523599, elevationAngle) * (1.0 - smoothstep(0.2617994, 0.3490659, elevationAngle));
   color *= mix(vec3(1.0), vec3(1.12, 0.94, 1.0), pinkBand * opposite);
   color = min(color, vec3(3.0));
+  if (uEnvironment > 0.5) {
+    float groundBlend = smoothstep(-0.0698131701, 0.0, direction.y);
+    color = mix(uGroundColor, color, groundBlend);
+  }
   gl_FragColor = vec4(color, 1.0);
 }`;
 
   const skyMaterial = new THREE.ShaderMaterial({
+    uniforms: {
+      uEnvironment: { value: 0 },
+      uGroundColor: { value: new THREE.Vector3(0.1, 0.1, 0.1) }
+    },
     vertexShader: skyVertex,
     fragmentShader: skyFragment,
     side: THREE.BackSide,
@@ -220,6 +230,24 @@ void main() {
   });
   renderer.setRenderTarget(null);
   scene.fog.color.setRGB(horizonColors[2][0], horizonColors[2][1], horizonColors[2][2]);
+  const horizonLuma = horizonColors[2][0] * 0.2126 + horizonColors[2][1] * 0.7152 + horizonColors[2][2] * 0.0722;
+  skyMaterial.uniforms.uGroundColor.value.set(0.35 * horizonLuma, 0.35 * horizonLuma * 0.88, 0.35 * horizonLuma * 0.78);
+  const environmentCube = new THREE.WebGLCubeRenderTarget(1024, {
+    type: THREE.HalfFloatType,
+    generateMipmaps: true,
+    minFilter: THREE.LinearMipmapLinearFilter,
+    magFilter: THREE.LinearFilter,
+    colorSpace: THREE.LinearSRGBColorSpace,
+    depthBuffer: false,
+    stencilBuffer: false
+  });
+  environmentCube.texture.mapping = THREE.CubeReflectionMapping;
+  const environmentCamera = new THREE.CubeCamera(1, 10000, environmentCube);
+  environmentCamera.position.set(0, 200, 0);
+  skyMaterial.uniforms.uEnvironment.value = 1;
+  environmentCamera.update(renderer, skyScene);
+  skyMaterial.uniforms.uEnvironment.value = 0;
+  renderer.setRenderTarget(null);
   horizonTarget.dispose();
   horizonQuad.geometry.dispose();
   horizonMaterial.dispose();
@@ -265,10 +293,11 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, haze, f);
 #endif`;
 
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const environmentTarget = pmrem.fromCubemap(skyCube.texture);
+  const environmentTarget = pmrem.fromCubemap(environmentCube.texture);
   scene.environment = environmentTarget.texture;
   scene.environmentIntensity = 1.0;
   pmrem.dispose();
+  environmentCube.dispose();
 
   const solarDisc = new THREE.Mesh(
     new THREE.CircleGeometry(7000 * Math.tan(THREE.MathUtils.degToRad(0.45)), 48),

@@ -178,7 +178,10 @@ function beam(material, ax, ay, az, bx, by, bz, w, h, o = {}) {
 function flushInstances() {
   const groups = new Map();
   for (const record of instanceRecords) {
-    const key = `${record.geoName}\u0000${record.material.id}\u0000${record.lod}`;
+    // Hors de la tour, regroupement par zone de 600 m : ce qui est derrière le visiteur n'est pas dessiné.
+    const [px, pz] = [record.matrix[12], record.matrix[14]];
+    const zone = Math.hypot(px, pz) < 110 ? '' : `${Math.round(px / 600)}_${Math.round(pz / 600)}`;
+    const key = `${record.geoName}\u0000${record.material.id}\u0000${record.lod}\u0000${zone}`;
     let group = groups.get(key);
     if (!group) {
       group = { geoName: record.geoName, material: record.material, lod: record.lod, records: [] };
@@ -258,9 +261,9 @@ function towerI(y) {
 function ironColor(y, rand) {
   const t = THREE.MathUtils.clamp(y / 276.1, 0, 1);
   const variation = 1 + (rand() * 2 - 1) * 0.05;
-  const r = (92 + (138 - 92) * t) * variation;
-  const g = (76 + (117 - 76) * t) * variation;
-  const b = (62 + (94 - 62) * t) * variation;
+  const r = (96 + (136 - 96) * t) * variation;
+  const g = (82 + (118 - 82) * t) * variation;
+  const b = (70 + (100 - 70) * t) * variation;
   return new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
 }
 

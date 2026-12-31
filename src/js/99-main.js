@@ -1,7 +1,10 @@
 {
   const groundMaterial = mat({ color: 0x777777, roughness: 1 });
   groundMaterial.userData.noCastShadow = true;
-  box(groundMaterial, 0, -0.5, 0, 20000, 1, 20000);
+  groundMaterial.polygonOffset = true; groundMaterial.polygonOffsetFactor = 2; groundMaterial.polygonOffsetUnits = 8;
+  // Le sol s'arrête aux quais : la Seine coule entre z = -290 et z = -150, 7 m plus bas.
+  box(groundMaterial, 0, -0.5, 4925, 20000, 1, 10150);
+  box(groundMaterial, 0, -0.5, -5145, 20000, 1, 9710);
   addFloor(-10000, -10000, 10000, 10000, 0);
   const testMode = new URLSearchParams(location.search).get('test') === '1';
   if (testMode) {

@@ -132,9 +132,9 @@
       localVector(face, radial),
       localVector(face, direction),
       localVector(face, normal),
-      0.35,
+      0.62,
       length + 0.12,
-      0.9,
+      1.3,
       ironColor(center[1], upperRandom),
       lod
     );
@@ -291,8 +291,8 @@
     columnY = Math.min(276, columnY + step);
     columnLevels.push(columnY);
   }
-  const columnWidth = y => THREE.MathUtils.lerp(0.55, 0.35, THREE.MathUtils.clamp((y - 116) / 160, 0, 1));
-  const columnSize = y => THREE.MathUtils.lerp(0.6, 0.4, THREE.MathUtils.clamp((y - 116) / 160, 0, 1));
+  const columnWidth = y => THREE.MathUtils.lerp(0.95, 0.6, THREE.MathUtils.clamp((y - 116) / 160, 0, 1));
+  const columnSize = y => THREE.MathUtils.lerp(1.0, 0.65, THREE.MathUtils.clamp((y - 116) / 160, 0, 1));
   const columnPoint = (face, x, y) => [x, y, towerW(y)];
 
   for (let i = 0; i < columnLevels.length - 1; i++) {
