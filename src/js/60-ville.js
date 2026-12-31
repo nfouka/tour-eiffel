@@ -60,4 +60,24 @@
     for (let x = -BX / 2 + 8; x < BX / 2; x += 25) decor.lampe(x0 + x, z0 + BZ / 2 + 1.8);
   }
 
+  // Au-delà : toits regroupés, fondus dans la brume.
+  const haze = mat({ color: 0xc5b79c, roughness: 1 }), top = mat({ color: 0x737d87, roughness: 0.8 }); haze.userData.noShadow = top.userData.noShadow = true;
+  for (let i = 0; i < 2600; i++) {
+    const a = random() * 6.283, r = 1370 + 3900 * random() ** 1.4, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (!free(x, z, 40)) continue;
+    const w = 50 + random() * 60, d = 40 + random() * 50, h = 16 + random() * 9, ry = random() * 3;
+    box(haze, x, h / 2, z, w, h, d, { ry }); box(top, x, h + 1.6, z, w * 0.9, 3.4, d * 0.88, { ry });
+  }
+
+  // Monuments : -Z est au nord-ouest ; positions tirées des coordonnées réelles.
+  const pale = mat({ color: 0xe6dfd0, roughness: 0.9 }), dark = mat({ color: 0x3a3632, roughness: 0.5 }), gold = mat({ color: 0xd2a243, metalness: 0.8, roughness: 0.35 }), glassy = mat({ color: 0x66788a, roughness: 0.25, metalness: 0.5 });
+  for (const m of [pale, dark, gold, glassy]) m.userData.noShadow = true;
+  box(dark, 140, 105, 2700, 50, 210, 32);                                                       // tour Montparnasse
+  const [ix, iz] = [668, 1205];                                                                  // Invalides
+  box(pale, ix, 15, iz, 60, 30, 60); cyl(pale, ix, 42, iz, 15, 26); sph(gold, ix, 57, iz, 14.5, 24, 14.5); cyl(gold, ix, 88, iz, 1.6, 18); cone(gold, ix, 101, iz, 1.4, 10);
+  const [ax, az] = [1213, -1213];                                                                // Arc de triomphe
+  for (const s of [-1, 1]) box(pale, ax + s * 15, 15, az, 15, 30, 22); box(pale, ax, 40, az, 45, 20, 22);
+  const [sx, sz] = [4740, 290];                                                                  // Sacré-Cœur, sur sa butte
+  sph(top, sx, 0, sz, 420, 85, 420); box(pale, sx, 98, sz, 60, 30, 40); sph(pale, sx, 128, sz, 15, 34, 15); for (const [a, b] of [[-20, -14], [20, -14], [-20, 14], [20, 14]]) sph(pale, sx + a, 116, sz + b, 6, 15, 6);
+  for (let i = 0; i < 26; i++) { const h = 90 + random() * 130; box(glassy, -290 + (random() - 0.5) * 1100, h / 2, -5550 + (random() - 0.5) * 500, 32 + random() * 28, h, 32 + random() * 24); } // La Défense
 }

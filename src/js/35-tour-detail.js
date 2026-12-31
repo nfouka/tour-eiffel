@@ -107,4 +107,9 @@
   for (let i = 0; i < 24; i++) sph(glow, RX + Math.cos(i * Math.PI / 12) * 6.65, 4.5, RZ + Math.sin(i * Math.PI / 12) * 6.65, 0.1, 0.1, 0.1);
   addWall(RX - 6.5, RZ - 6.5, RX + 6.5, RZ + 6.5, 0, 6); updates.push(t => { ride.rotation.y = t * 0.35; });
 
+  const traffic = new THREE.InstancedMesh(geometries.auto, paint, 28), lanes = [[-128.5, 1], [-132.5, -1], [-308.5, 1], [-312.5, -1]], matrix = new THREE.Matrix4();
+  const flow = Array.from({ length: 28 }, (_, i) => ({ z: lanes[i % 4][0], way: lanes[i % 4][1], speed: 9 + (i % 4) * 0.8, start: (i >> 2) * 170 + random() * 90 }));
+  flow.forEach((c, i) => traffic.setColorAt(i, new THREE.Color([0x1b1d20, 0xd8d8d6, 0x8f9498, 0x7a1d1d, 0x22395c][i % 5])));
+  traffic.castShadow = true; traffic.frustumCulled = false; scene.add(traffic);
+  updates.push(t => { flow.forEach((c, i) => traffic.setMatrixAt(i, matrix.makeRotationY(c.way * Math.PI / 2).setPosition((((c.start + t * c.speed) % 1200) - 600) * c.way, 0.12, c.z))); traffic.instanceMatrix.needsUpdate = true; });
 }
