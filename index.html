@@ -1418,7 +1418,11 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, haze, f);
             if (ironAlpha < 0.02) discard;` : ''}
           ${ironPatina}
           ${ironRivets}
-          if (!gl_FrontFacing) diffuseColor.rgb *= 0.75;`);
+          if (!gl_FrontFacing) diffuseColor.rgb *= 0.75;`)
+        .replace('#include <opaque_fragment>', `#include <opaque_fragment>
+          // Peinture mate brun-beige : le soleil couchant ne doit pas la faire virer à l'orange.
+          float ironLight = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, ironLight * vec3(1.2, 0.97, 0.76), 0.48);`);
     }, lattice ? 'lattice' : 'iron');
   }
   function compileLatticeDepth(material) {
