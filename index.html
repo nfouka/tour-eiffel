@@ -3023,6 +3023,22 @@ const decor = {};
   for (let i = 0; i < 170; i++) decor.passant((random() - 0.5) * 62, -105 + random() * 185, random, false, 0.06);
   for (let i = 0; i < 40; i++) decor.passant(26 + (i % 20) * 0.75, -28 - (i / 20 | 0) * 1.4, random, false, 0.06);
   for (const x of [-28, 28]) for (let z = -100; z <= 80; z += 20) decor.lampe(x, z);
+  const booth = fuse([[B, 0x2f5a46, M4(0, 1.25, 0, 3.4, 2.5, 2.4)], [B, 0xffe3ae, M4(0, 1.7, 1.21, 2.8, 1, 0.04)], [B, 0xe9dcc0, M4(0, 1.1, 1.4, 3, 0.08, 0.5)], [B, 0xb33a2e, M4(0, 2.5, 1.7, 3.6, 0.08, 1.4, 0.25)], [B, 0x24463a, M4(0, 2.65, 0, 3.8, 0.25, 2.8)]]);
+  regGeo('kiosque', booth);
+  for (const [x, z, a] of [[34, -92, -0.6], [-34, -92, 0.6], [34, 84, -2.4], [-34, 84, 2.4], [30, 212, -1.57], [-30, 340, 1.57]]) { inst('kiosque', paint, M4(x, 0.05, z, 1, 1, 1, 0, a)); addWall(x - 1.9, z - 1.9, x + 1.9, z + 1.9, 0, 3); for (let k = 0; k < 5; k++) decor.passant(x + Math.sin(a) * (2.6 + k * 0.9), z + Math.cos(a) * (2.6 + k * 0.9), random); }
+
+  const ride = new THREE.Group(), RX = 74, RZ = -88; ride.position.set(RX, 0, RZ);
+  const roofGeometry = new THREE.ConeGeometry(6.6, 2.4, 16, 1, true), C = decor.C, S = decor.S, parts = [[new THREE.CylinderGeometry(6.2, 6.2, 0.4, 24), 0x8c3b2e, M4(0, 0.4, 0)], [new THREE.CylinderGeometry(1.2, 1.2, 4.2, 12), 0xe8c063, M4(0, 2.6, 0)], [new THREE.CylinderGeometry(6.6, 6.6, 0.6, 16, 1, true), 0xe8c063, M4(0, 4.5, 0)]];
+  for (let i = 0; i < 16; i++) {
+    const a = i * Math.PI / 8, r = i % 2 ? 5.2 : 3.5, m = new THREE.Matrix4().makeRotationY(-a), at = (...q) => m.clone().multiply(M4(...q)), y = 1.5 + (i % 3) * 0.25, coat = [0xf3efe6, 0x6b4630, 0xc9b28a][i % 3];
+    parts.push([C, 0xf0d48a, at(r, 2.5, 0, 0.07, 4, 0.07)], [S, coat, at(r, y, 0, 0.5, 0.6, 1.4)], [C, coat, at(r, y + 0.45, 0.6, 0.24, 0.8, 0.3, 0.5)], [S, coat, at(r, y + 0.85, 0.85, 0.22, 0.28, 0.55, 0.5)]);
+    for (const [u, v] of [[-0.14, -0.4], [0.14, -0.4], [-0.14, 0.4], [0.14, 0.4]]) parts.push([C, coat, at(r + u, y - 0.45, v, 0.1, 0.7, 0.1, v)]);
+  }
+  const roofMaterial = mat({ map: canvasTex(256, 8, (ctx, w, h) => { for (let i = 0; i < 16; i++) { ctx.fillStyle = i % 2 ? '#f4e9d2' : '#a8322c'; ctx.fillRect(i * 16, 0, 16, h); } }), side: THREE.DoubleSide, roughness: 0.8 });
+  const body = new THREE.Mesh(fuse(parts), paint), top = new THREE.Mesh(roofGeometry, roofMaterial); body.castShadow = top.castShadow = true; top.position.y = 6; ride.add(body, top); scene.add(ride);
+  for (let i = 0; i < 24; i++) sph(glow, RX + Math.cos(i * Math.PI / 12) * 6.65, 4.5, RZ + Math.sin(i * Math.PI / 12) * 6.65, 0.1, 0.1, 0.1);
+  addWall(RX - 6.5, RZ - 6.5, RX + 6.5, RZ + 6.5, 0, 6); updates.push(t => { ride.rotation.y = t * 0.35; });
+
 }
 
 // Champ-de-Mars : pelouses, allées, arbres, massifs, clôtures basses, bancs, lampadaires, promeneurs, École Militaire.
@@ -3074,6 +3090,28 @@ const decor = {};
     for (let k = 0; k < 16; k++) decor.passant((random() < 0.5 ? -1 : 1) * (29 + random() * 6), z0 + random() * (z1 - z0), random, false, 0.1);
   });
 
+  // École Militaire : corps central à colonnes, dôme carré, ailes.
+  const stone = mat({ color: 0xd3c3a2, roughness: 0.9 }), slate = mat({ color: 0x59636e, roughness: 0.6 }), z = 930;
+  const front = mat({ map: canvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#d8c9aa'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
+      ctx.fillStyle = '#c2b18f'; ctx.fillRect(i * 64 + 14, j * 85 + 12, 36, 64);
+      ctx.fillStyle = '#2c333a'; ctx.fillRect(i * 64 + 19, j * 85 + 17, 26, 56);
+      ctx.fillStyle = '#d8c9aa'; ctx.fillRect(i * 64 + 31, j * 85 + 17, 2, 56);
+    }
+    ctx.fillStyle = '#b7a684'; for (const y of [0, 84, 169]) ctx.fillRect(0, y, w, 5);
+  }), roughness: 0.9 });
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 6; i++) box(front, s * (28 + i * 16), 8, z, 16, 16, 18);
+    inst('comble', slate, M4(s * 68, 18.5, z, 97, 5, 19));
+    box(front, s * 124, 9.5, z - 4, 20, 19, 28); inst('comble', slate, M4(s * 124, 22, z - 4, 21, 6, 29));
+  }
+  box(front, 0, 11, z, 40, 22, 24);
+  for (let i = 0; i < 8; i++) cyl(stone, -14 + i * 4, 9.5, z - 13.5, 0.85, 17);
+  box(stone, 0, 0.5, z - 13.5, 34, 1, 5); box(stone, 0, 18.8, z - 13.5, 34, 1.8, 4);
+  inst('fronton', stone, M4(0, 19.7, z - 13.5, 34, 5, 4));
+  inst('comble', slate, M4(0, 30, z, 26, 16, 22)); box(stone, 0, 39.4, z, 6, 3, 6); sph(slate, 0, 41, z, 2.6, 2.4, 2.6); cyl(stone, 0, 45, z, 0.12, 5);
+  addWall(-134, z - 18, 134, z + 14, 0, 40);
 }
 
 {

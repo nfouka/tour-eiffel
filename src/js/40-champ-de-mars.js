@@ -47,4 +47,26 @@
     for (let k = 0; k < 16; k++) decor.passant((random() < 0.5 ? -1 : 1) * (29 + random() * 6), z0 + random() * (z1 - z0), random, false, 0.1);
   });
 
+  // École Militaire : corps central à colonnes, dôme carré, ailes.
+  const stone = mat({ color: 0xd3c3a2, roughness: 0.9 }), slate = mat({ color: 0x59636e, roughness: 0.6 }), z = 930;
+  const front = mat({ map: canvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#d8c9aa'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
+      ctx.fillStyle = '#c2b18f'; ctx.fillRect(i * 64 + 14, j * 85 + 12, 36, 64);
+      ctx.fillStyle = '#2c333a'; ctx.fillRect(i * 64 + 19, j * 85 + 17, 26, 56);
+      ctx.fillStyle = '#d8c9aa'; ctx.fillRect(i * 64 + 31, j * 85 + 17, 2, 56);
+    }
+    ctx.fillStyle = '#b7a684'; for (const y of [0, 84, 169]) ctx.fillRect(0, y, w, 5);
+  }), roughness: 0.9 });
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 6; i++) box(front, s * (28 + i * 16), 8, z, 16, 16, 18);
+    inst('comble', slate, M4(s * 68, 18.5, z, 97, 5, 19));
+    box(front, s * 124, 9.5, z - 4, 20, 19, 28); inst('comble', slate, M4(s * 124, 22, z - 4, 21, 6, 29));
+  }
+  box(front, 0, 11, z, 40, 22, 24);
+  for (let i = 0; i < 8; i++) cyl(stone, -14 + i * 4, 9.5, z - 13.5, 0.85, 17);
+  box(stone, 0, 0.5, z - 13.5, 34, 1, 5); box(stone, 0, 18.8, z - 13.5, 34, 1.8, 4);
+  inst('fronton', stone, M4(0, 19.7, z - 13.5, 34, 5, 4));
+  inst('comble', slate, M4(0, 30, z, 26, 16, 22)); box(stone, 0, 39.4, z, 6, 3, 6); sph(slate, 0, 41, z, 2.6, 2.4, 2.6); cyl(stone, 0, 45, z, 0.12, 5);
+  addWall(-134, z - 18, 134, z + 14, 0, 40);
 }
