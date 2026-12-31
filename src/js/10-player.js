@@ -40,11 +40,11 @@
   const movementCodes = new Set([
     'KeyW', 'KeyA', 'KeyS', 'KeyD',
     'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    'ShiftLeft', 'ShiftRight', 'Space', 'KeyC', 'ControlLeft'
+    'ShiftLeft', 'ShiftRight', 'Space', 'KeyC'
   ]);
   const SPOTS = [
-    { x: 18, y: 0, z: 150, tx: 0, ty: 276.1, tz: 0 },
-    { x: 0, y: 57.6, z: 27, tx: 0, ty: 59.3, tz: 127 },
+    { x: 10, y: 0, z: 214, tx: 0, ty: 118, tz: 0 },
+    { x: 0, y: 57.6, z: 33.2, tx: 0, ty: 55, tz: 127 },
     { x: 0, y: 115.7, z: 16.5, tx: 0, ty: 117.4, tz: 116.5 },
     { x: 0, y: 276.1, z: 6.2, tx: 0, ty: 277.8, tz: 106.2 }
   ];
@@ -386,7 +386,7 @@
     if (keys.has('KeyD') || keys.has('ArrowRight')) desired.add(right);
     if (keys.has('KeyA') || keys.has('ArrowLeft')) desired.sub(right);
     if (keys.has('Space')) desired.y += 1;
-    if (keys.has('KeyC') || keys.has('ControlLeft')) desired.y -= 1;
+    if (keys.has('KeyC')) desired.y -= 1;
     const speed = flySpeed * (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 5 : 1);
     if (desired.lengthSq() > 0) desired.normalize().multiplyScalar(speed);
     else desired.set(0, 0, 0);

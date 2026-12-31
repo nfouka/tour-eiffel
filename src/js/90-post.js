@@ -11,7 +11,7 @@
   depthTexture.format = THREE.DepthFormat;
   const rtScene = new THREE.WebGLRenderTarget(width, height, {
     type: THREE.HalfFloatType,
-    samples: 4,
+    samples: 2,
     depthBuffer: true,
     stencilBuffer: false
   });

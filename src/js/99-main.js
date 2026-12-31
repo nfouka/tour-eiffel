@@ -1,6 +1,8 @@
 {
   const groundMaterial = mat({ color: 0x777777, roughness: 1 });
   groundMaterial.userData.noCastShadow = true;
+  groundMaterial.userData.renderOrder = 2;
+  groundMaterial.polygonOffset = true; groundMaterial.polygonOffsetFactor = 2; groundMaterial.polygonOffsetUnits = 8;
   box(groundMaterial, 0, -0.5, 0, 20000, 1, 20000);
   addFloor(-10000, -10000, 10000, 10000, 0);
   const testMode = new URLSearchParams(location.search).get('test') === '1';

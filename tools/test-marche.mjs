@@ -41,11 +41,13 @@ try {
       const state = player.simulate([], 2);
       teleports.push({ index, x: state.x, y: state.y, z: state.z, auSol: state.auSol, mode: state.mode });
     }
+    window.__goto(1);
+    const brasserie = player.simulate(['KeyW'], 5, 0);
     window.__goto(0);
     const before = player.mode;
     player.simulate(['KeyF'], 0);
     const after = player.mode;
-    return { walk, wall, ramp, teleports, flip: { before, after } };
+    return { walk, wall, ramp, teleports, brasserie, flip: { before, after } };
   })()`, page);
   const assert = (condition, message) => {
     if (!condition) throw new Error(message);
@@ -61,6 +63,7 @@ try {
     assert(Math.abs(teleport.y - heights[teleport.index - 1]) < 0.05, `Téléportation ${teleport.index} : y=${teleport.y}`);
     assert(teleport.auSol && teleport.mode === 'walk', `Téléportation ${teleport.index} : état incorrect`);
   }
+  assert(results.brasserie.z < 30 && results.brasserie.z > 14.5 && results.brasserie.auSol && results.brasserie.mode === 'walk', `Brasserie inaccessible : z=${results.brasserie.z}`);
   assert(results.flip.before === 'walk' && results.flip.after === 'fly', `Bascule F incorrecte`);
   console.log(JSON.stringify(results, null, 2));
   console.log(`Tests réussis en ${Date.now() - started} ms`);
