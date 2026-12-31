@@ -74,5 +74,10 @@
       window.__ready = true;
     }
   }
-  requestAnimationFrame(animate);
+  // Prépare tous les effets en parallèle avant la première image : le chargement est plus court.
+  const warmup = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+  renderer.setRenderTarget(warmup);
+  const ready = renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
+  ready.catch(() => {}).then(() => { warmup.dispose(); previous = fpsStart = performance.now(); requestAnimationFrame(animate); });
 }

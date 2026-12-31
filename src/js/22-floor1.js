@@ -194,7 +194,7 @@
       ctx.stroke();
     }
   }, { repeat: [24, 2], srgb: false });
-  const matNet = mat({ color: 0x4e4036, map: netTexture, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.8 });
+  const matNet = mat({ color: 0x4e4036, map: netTexture, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, roughness: 1 });
   matNet.userData.noShadow = true;
 
   const photoTexture = canvasTex(256, 256, (ctx, w, h) => {

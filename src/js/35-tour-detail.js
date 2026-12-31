@@ -19,8 +19,8 @@
   const mesh = mat({ map: canvasTex(64, 64, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h); ctx.strokeStyle = '#47392f'; ctx.lineWidth = 3.5;
     for (const [a, b, c, d] of [[0, 0, 64, 64], [64, 0, 0, 64]]) { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
-  }, { repeat: [60, 4] }), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.8 }); mesh.userData.noShadow = true;
-  const railing = mat({ map: mesh.map.clone(), alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.8 }); railing.userData.noShadow = true;
+  }, { repeat: [62, 32] }), transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide, roughness: 1 }); mesh.userData.noShadow = true;
+  const railing = mat({ map: mesh.map.clone(), transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, roughness: 1 }); railing.userData.noShadow = true;
   railing.map.repeat.set(180, 10);
   const balustrade = (y, half, high) => sides((p, a) => {
     for (const h of [0.15, 1.1]) { const [x, z] = p(0, half); iron(x, y + h, z, a % Math.PI ? 0.1 : half * 2, 0.1, a % Math.PI ? half * 2 : 0.1); }
