@@ -22,12 +22,21 @@ const decor = {};
   const glow = mat({ color: 0xffe2b0, emissive: 0xffb868, emissiveIntensity: 3, roughness: 1 });
   glow.userData.noShadow = true;
 
+  // Promeneurs : la couleur d'instance ne teinte que le vêtement (blanc), pas la peau ni les cheveux.
+  const people = mat({ vertexColors: true, roughness: 0.85 });
+  addCompile(people, shader => {
+    shader.vertexShader = shader.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
+      #ifdef USE_INSTANCING_COLOR
+        if (min(color.r, min(color.g, color.b)) < 0.99) vColor.rgb = color.rgb;
+      #endif`);
+  }, 'peau');
+
   // Arbres : grappes de feuilles découpées, agitées par le vent. Le coin opaque de l'image sert aux troncs.
   const leafTexture = canvasTex(256, 256, (ctx, w, h) => {
     const random = rng(303);
     ctx.clearRect(0, 0, w, h);
-    for (let i = 0; i < 230; i++) {
-      const a = random() * 6.283, r = Math.sqrt(random()) * 104, k = 135 + random() * 120;
+    for (let i = 0; i < 270; i++) {
+      const a = random() * 6.283, r = Math.sqrt(random()) * 90, k = 135 + random() * 120;
       ctx.save(); ctx.translate(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); ctx.rotate(random() * 6.283);
       ctx.fillStyle = `rgb(${k},${k},${k * 0.9})`; ctx.beginPath(); ctx.ellipse(0, 0, 13 + random() * 6, 6 + random() * 4, 0, 0, 6.283); ctx.fill(); ctx.restore();
     }
@@ -53,9 +62,11 @@ const decor = {};
     const parts = [wood(0.014, 0.026, 0.5, M4(0, 0.25, 0))];
     for (let i = 0; i < 3; i++) parts.push(wood(0.006, 0.012, 0.3, M4(Math.cos(i * 2.1) * 0.07, 0.5, Math.sin(i * 2.1) * 0.07, 1, 1, 1, Math.sin(i * 2.1) * 0.5, 0, -Math.cos(i * 2.1) * 0.5)));
     for (let i = 0; i < count; i++) {
-      const u = random() * 2 - 1, a = i * 2.39996, r = 0.55 + 0.45 * Math.sqrt(random()), q = Math.sqrt(1 - u * u);
-      const x = Math.cos(a) * q * rx * r, y = cy + u * ry * r, z = Math.sin(a) * q * rx * r, size = 0.21 + random() * 0.1;
-      const g = new THREE.PlaneGeometry(size, size);
+      const u = random() * 2 - 1, a = i * 2.39996, r = 0.4 + 0.45 * Math.sqrt(random()), q = Math.sqrt(1 - u * u);
+      const x = Math.cos(a) * q * rx * r, y = cy + u * ry * r, z = Math.sin(a) * q * rx * r, size = 0.23 + random() * 0.1;
+      const g = new THREE.PlaneGeometry(size, size), uv = g.attributes.uv;
+      // on évite le coin opaque réservé aux troncs, qui dessinait des carrés flottants
+      for (let k = 0; k < 4; k++) uv.setXY(k, 0.07 + 0.93 * uv.getX(k), 0.07 + 0.93 * uv.getY(k));
       g.applyMatrix4(M4(x, y, z, 1, 1, 1, (random() - 0.5) * 1.8, random() * 6.283, random() * 6.283));
       const p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3();
       for (let k = 0; k < 4; k++) { v.set(p.getX(k) / rx, (p.getY(k) - cy) / ry + 0.25, p.getZ(k) / rx).normalize(); n.setXYZ(k, v.x, v.y, v.z); }
@@ -77,11 +88,16 @@ const decor = {};
     [B, 0xfff0d0, M4(0, 0.68, 2.11, 1.5, 0.14, 0.02)], [B, 0xa01010, M4(0, 0.72, -2.11, 1.5, 0.12, 0.02)]];
   for (const x of [-0.8, 0.8]) for (const z of [-1.3, 1.3]) car.push([C, 0x101010, M4(x, 0.33, z, 0.66, 0.24, 0.66, 0, 0, Math.PI / 2)]);
   regGeo('auto', fuse(car));
-  const standing = [[S, 0xc99a7c, M4(0, 1.6, 0, 0.21, 0.26, 0.23)], [S, 0x2a1d16, M4(0, 1.66, -0.02, 0.23, 0.2, 0.24)], [C, 0xffffff, M4(0, 1.14, 0, 0.4, 0.62, 0.26)]];
-  for (const s of [-1, 1]) standing.push([C, 0x2b3140, M4(s * 0.1, 0.43, s * 0.09, 0.15, 0.86, 0.16, -s * 0.2)], [C, 0xffffff, M4(s * 0.25, 1.1, s * -0.07, 0.1, 0.62, 0.11, s * 0.2, 0, s * 0.12)]);
+  // Promeneurs : buste effilé, épaules rondes, membres fins.
+  const head = new THREE.SphereGeometry(0.5, 8, 6), torso = new THREE.CylinderGeometry(0.5, 0.36, 1, 8), limb = new THREE.CylinderGeometry(0.5, 0.36, 1, 5, 1, true), skin = 0xb99a86;
+  const bust = (y, high) => [[torso, 0xffffff, M4(0, y, 0, 0.4, high, 0.23)], [head, 0xffffff, M4(0, y + high / 2, 0, 0.4, 0.14, 0.23)],
+    [limb, skin, M4(0, y + high / 2 + 0.08, 0, 0.09, 0.1, 0.09)], [head, skin, M4(0, y + high / 2 + 0.21, 0, 0.19, 0.24, 0.2)], [head, 0x3a2c22, M4(0, y + high / 2 + 0.26, -0.02, 0.21, 0.18, 0.22)]];
+  const standing = bust(1.17, 0.56);
+  for (const s of [-1, 1]) standing.push([limb, 0x2b3140, M4(s * 0.09, 0.47, s * 0.07, 0.15, 0.9, 0.15, -s * 0.16)], [limb, 0xffffff, M4(s * 0.23, 1.14, s * -0.04, 0.095, 0.6, 0.095, s * 0.14, 0, s * 0.09)]);
   regGeo('debout', fuse(standing));
-  const sitting = [[S, 0xc99a7c, M4(0, 0.82, 0, 0.21, 0.26, 0.23)], [S, 0x2a1d16, M4(0, 0.88, -0.02, 0.23, 0.2, 0.24)], [C, 0xffffff, M4(0, 0.38, 0, 0.4, 0.58, 0.27, -0.12)]];
-  for (const s of [-1, 1]) sitting.push([C, 0x2b3140, M4(s * 0.12, 0.13, 0.4, 0.15, 0.8, 0.15, Math.PI / 2 - 0.12)]);
+  const sitting = bust(0.4, 0.54);
+  for (const s of [-1, 1]) sitting.push([limb, 0x2b3140, M4(s * 0.11, 0.13, 0.26, 0.15, 0.52, 0.15, -Math.PI / 2)], [limb, 0x2b3140, M4(s * 0.12, 0.09, 0.56, 0.12, 0.38, 0.12, Math.PI / 2 + 0.5)],
+    [limb, 0xffffff, M4(s * 0.23, 0.42, 0.05, 0.09, 0.48, 0.09, -0.4)]);
   regGeo('assis', fuse(sitting));
 
   const put = (name, material, x, y, z, s = 1, ry = 0, color = null, lod = 0) => inst(name, material, M4(x, y, z, s, s, s, 0, ry), color, lod);
@@ -92,7 +108,7 @@ const decor = {};
   const carColors = [0x1b1d20, 0xd8d8d6, 0x8f9498, 0x3a4148, 0x7a1d1d, 0x22395c, 0xf0efe8];
   decor.auto = (x, z, ry, random, y = 0) => put('auto', paint, x, y, z, 1, ry, carColors[(random() * carColors.length) | 0], 1);
   const clothes = [0xb8433a, 0x3d5f8c, 0xe5e0d2, 0x2f3338, 0xc79a3d, 0x5d7d52, 0x8a5a78, 0xd9d9dc];
-  decor.passant = (x, z, random, assis = false, y = 0) => put(assis ? 'assis' : 'debout', paint, x, y, z, 0.93 + random() * 0.14, random() * 6.28, clothes[(random() * clothes.length) | 0], 2);
+  decor.passant = (x, z, random, assis = false, y = 0) => put(assis ? 'assis' : 'debout', people, x, y, z, 0.93 + random() * 0.14, random() * 6.28, clothes[(random() * clothes.length) | 0], 2);
   decor.grain = (color, spread, seed) => canvasTex(256, 256, (ctx, w, h) => {
     const random = rng(seed), base = new THREE.Color(color), image = ctx.createImageData(w, h);
     for (let i = 0; i < w * h; i++) {

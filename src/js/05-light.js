@@ -362,7 +362,13 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, haze, f);
     light.shadow.bias = shadowBias[index];
     light.shadow.normalBias = normalBias[index];
     light.shadow.radius = shadowRadius[index];
+    light.shadow.autoUpdate = false;
+    light.shadow.needsUpdate = true;
   });
+  // En mouvement, chaque cascade est redessinée à son rythme (en images) : la lointaine change peu.
+  const shadowPeriod = [2, 6, 24];
+  const shadowStale = [false, false, false];
+  let shadowFrame = 0;
   csm.updateFrustums();
   csm.update();
   renderer.shadowMap.needsUpdate = true;
@@ -396,11 +402,22 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, haze, f);
     }
     const moved = camera.position.distanceTo(lastShadowPosition) > 0.02;
     const rotated = camera.quaternion.angleTo(lastShadowQuaternion) > THREE.MathUtils.degToRad(0.1);
+    const jumped = camera.position.distanceTo(lastShadowPosition) > 8;
     if (shadowDirty || nearChanged || moved || rotated) {
-      csm.update();
-      renderer.shadowMap.needsUpdate = true;
+      shadowStale.fill(true);
       lastShadowPosition.copy(camera.position);
       lastShadowQuaternion.copy(camera.quaternion);
+    }
+    shadowFrame++;
+    const due = shadowStale.map((stale, i) => shadowDirty || nearChanged || jumped || (stale && shadowFrame % shadowPeriod[i] === i));
+    if (due.some(Boolean)) {
+      csm.update();
+      csm.lights.forEach((light, i) => {
+        if (!due[i]) return;
+        light.shadow.needsUpdate = true;
+        shadowStale[i] = false;
+      });
+      renderer.shadowMap.needsUpdate = true;
       shadowDirty = false;
     }
     solarDisc.position.copy(camera.position).addScaledVector(SUN_DIR, 7000);

@@ -17,13 +17,15 @@
     ctx.fillStyle = '#3d2f26'; for (let x = 0; x < w; x += 32) ctx.fillRect(x, 0, 4, h); ctx.fillRect(0, 0, w, 5); ctx.fillRect(0, 40, w, 3); ctx.fillRect(0, 60, w, 4);
   }), emissive: 0xffa858, emissiveIntensity: 0.35, roughness: 0.25 });
   const mesh = mat({ map: canvasTex(64, 64, (ctx, w, h) => {
-    ctx.clearRect(0, 0, w, h); ctx.strokeStyle = '#6b5b4c'; ctx.lineWidth = 5;
+    ctx.clearRect(0, 0, w, h); ctx.strokeStyle = '#47392f'; ctx.lineWidth = 3.5;
     for (const [a, b, c, d] of [[0, 0, 64, 64], [64, 0, 0, 64]]) { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
   }, { repeat: [60, 4] }), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.8 }); mesh.userData.noShadow = true;
+  const railing = mat({ map: mesh.map.clone(), alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.8 }); railing.userData.noShadow = true;
+  railing.map.repeat.set(180, 10);
   const balustrade = (y, half, high) => sides((p, a) => {
     for (const h of [0.15, 1.1]) { const [x, z] = p(0, half); iron(x, y + h, z, a % Math.PI ? 0.1 : half * 2, 0.1, a % Math.PI ? half * 2 : 0.1); }
     for (let t = -half; t <= half + 0.01; t += half / 12) { const [x, z] = p(t, half); iron(x, y + high / 2, z, 0.1, high, 0.1, 1); }
-    const [x, z] = p(0, half); box(mesh, x, y + high / 2, z, half * 2, high, 0.02, { ry: a, lod: 2 });
+    const [x, z] = p(0, half); box(railing, x, y + high / 2, z, half * 2, high, 0.02, { ry: a, lod: 2 });
     const [x0, z0] = p(-half, half), [x1, z1] = p(half, half); addWall(Math.min(x0, x1) - 0.15, Math.min(z0, z1) - 0.15, Math.max(x0, x1) + 0.15, Math.max(z0, z1) + 0.15, y - 0.3, y + high);
   });
 
@@ -43,6 +45,15 @@
     for (let k = 0; k < 9; k++) { const [u, v] = p((random() - 0.5) * 36, 14 + random() * 4.5); decor.passant(u, v, random, false, 115.7); }
   });
   inst('comble', deck, M4(0, 125.2, 0, 17, 1.4, 17));
+
+  // Bord de la galerie du sommet : chapelet de petits murs le long de l'octogone.
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4 + Math.PI / 8;
+    for (let t = -3.1; t <= 3.1; t += 0.31) {
+      const x = Math.sin(a) * 7.45 + Math.cos(a) * t, z = Math.cos(a) * 7.45 - Math.sin(a) * t;
+      addWall(x - 0.18, z - 0.18, x + 0.18, z + 0.18, 276, 279.5);
+    }
+  }
 
   // Sommet : galerie grillagée et cabine éclairée.
   for (let i = 0; i < 8; i++) {

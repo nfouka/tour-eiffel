@@ -5,6 +5,7 @@
   grass.repeat.set(10, 26); sand.repeat.set(30, 90);
   const lawn = mat({ map: grass, roughness: 1 }), path = mat({ map: sand, roughness: 1 }), iron = mat({ color: 0x2c3a30, roughness: 0.7 }), flower = mat({ roughness: 0.9 });
   for (const m of [lawn, path]) m.userData.noCastShadow = true;
+  path.userData.renderOrder = 1;
   box(path, 0, 0.05, 475, 236, 0.1, 770);
 
   const fence = (x0, z0, x1, z1) => {

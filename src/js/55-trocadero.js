@@ -4,6 +4,7 @@
   const grass = decor.grain(0x616d3b, 0.5, 61); grass.repeat.set(12, 24);
   const lawn = mat({ map: grass, roughness: 1 }), stone = mat({ color: 0xd9cbad, roughness: 0.88 }), path = mat({ color: 0xb8a98c, roughness: 1 }), gold = mat({ color: 0xc99a3a, metalness: 0.85, roughness: 0.3 });
   lawn.userData.noCastShadow = path.userData.noCastShadow = true;
+  path.userData.renderOrder = 1;
   box(path, 0, 0.05, -430, 330, 0.1, 200);
 
   // Grand bassin et ses jets : gerbes verticales et canons tournés vers la Seine.
@@ -43,6 +44,12 @@
 
   // Terrasse centrale, à 8 m, avec ses escaliers et ses statues dorées.
   box(stone, 0, H / 2, -615, 74, H, 110); addFloor(-37, -670, 37, -560, H);
+  const flags = canvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#a59880'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const k = 168 + random() * 20; ctx.fillStyle = `rgb(${k},${k * 0.93},${k * 0.8})`; ctx.fillRect(i * 64 + 1, j * 64 + 1, 62, 62); }
+  }, { repeat: [15, 22] });
+  const terrace = mat({ map: flags, roughness: 0.95 }); terrace.userData.noCastShadow = true;
+  box(terrace, 0, H + 0.01, -615, 73.6, 0.02, 109.6);
   for (let i = 0; i < 24; i++) box(stone, 0, (i + 1) * H / 48, -531 - i * 1.25, 34, (i + 1) * H / 24, 1.25);
   addRamp(-17, -561, 17, -530, H, 0, 'z');
   for (const s of [-1, 1]) {

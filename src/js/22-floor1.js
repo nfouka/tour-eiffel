@@ -36,13 +36,15 @@
 
   function localBox(face, center, sx, sy, sz, color, lod = 0, material = matIron) {
     const basis = faceBasis(face);
-    frameBox(material, localPoint(face, center), basis.x, basis.y, basis.n, sx, sy, sz, color, lod);
+    const tint = color ?? (material === matIron ? ironColor(center[1], () => 0.5) : null);
+    frameBox(material, localPoint(face, center), basis.x, basis.y, basis.n, sx, sy, sz, tint, lod);
   }
 
   function localBeam(face, a, b, width, height, material = matIron, lod = 0) {
     const pa = localPoint(face, a);
     const pb = localPoint(face, b);
-    beam(material, pa.x, pa.y, pa.z, pb.x, pb.y, pb.z, width, height, { lod });
+    const color = material === matIron ? ironColor((pa.y + pb.y) / 2, () => 0.5) : null;
+    beam(material, pa.x, pa.y, pa.z, pb.x, pb.y, pb.z, width, height, { color, lod });
   }
 
   function localTruss(face, a, b, width, prof, normal = [0, 0, 1], options = {}) {
@@ -156,7 +158,7 @@
   });
   matRailGlass.userData.noShadow = true;
   const matBronzeGlass = mat({
-    color: 0x5a2418,
+    color: 0x3a281f,
     transparent: true,
     opacity: 0.38,
     roughness: 0.18,
@@ -192,7 +194,7 @@
       ctx.stroke();
     }
   }, { repeat: [24, 2], srgb: false });
-  const matNet = mat({ map: netTexture, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.8 });
+  const matNet = mat({ color: 0x4e4036, map: netTexture, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.8 });
   matNet.userData.noShadow = true;
 
   const photoTexture = canvasTex(256, 256, (ctx, w, h) => {
@@ -287,7 +289,7 @@
     const topA = a.clone().add(Y.clone().multiplyScalar(1.35)).addScaledVector(outward, 0.35);
     const topB = b.clone().add(Y.clone().multiplyScalar(1.35)).addScaledVector(outward, 0.35);
     panelBetween(matRailGlass, a, b, topA, topB, null, 2);
-    beam(matIron, topA.x, topA.y, topA.z, topB.x, topB.y, topB.z, 0.08, 0.08, { lod: 2 });
+    beam(matIron, topA.x, topA.y, topA.z, topB.x, topB.y, topB.z, 0.08, 0.08, { color: ironColor(FACE_Y, () => 0.5), lod: 2 });
     addWall(
       Math.min(a.x, b.x) - 0.075,
       Math.min(a.z, b.z) - 0.075,
@@ -346,7 +348,8 @@
       localBeam(face, [x, FACE_Y, outer], [x, FACE_Y + 2.7, outer], 0.12, 0.12, matIron, 2);
     }
     localBox(face, [0, FACE_Y + 1.925, outer], 2 * outer, 1.55, 0.02, null, 2, matNet);
-    localBox(face, [0, 61.2, 33.75], 2 * outer, 0.12, 3.2, null, 1, matAwning);
+    localBox(face, [0, 61.2, 33.75], 2 * outer, 0.12, 3.2, null, 1, matIron);
+    localBox(face, [0, FACE_Y - 0.25, outer + 0.04], 2 * outer + 0.1, 0.52, 0.06, null, 1);
     localBeam(face, [-outer, 61.1, 32.15], [outer, 61.1, 32.15], 0.12, 0.12, matIron, 1);
     for (let x = -30; x <= 30; x += 8.5) {
       const p0 = [x - 3, 59.0, 32.15];
@@ -553,7 +556,7 @@
       const p = localPoint(face, [x, 58.0, 32.5]);
       cyl(matGray, p.x, p.y, p.z, 0.35, 0.8, { lod: 2 });
     }
-    orientedLocal(matOrientation, 'namePanel', face, [0, 59.5, 35.0], faceBasis(face).x, faceBasis(face).y, faceBasis(face).n, new THREE.Vector3(3, 1.2, 1), null, 2);
+    orientedLocal(matOrientation, 'namePanel', face, [-6.8, 59.5, 35.0], [-1, 0, 0], [0, 1, 0], [0, 0, -1], new THREE.Vector3(3, 1.2, 1), null, 2);
     for (const x of [-18, 18]) {
       localBox(face, [x, 58.0, 32.5], 1.2, 0.8, 0.8, null, 2, matFrame);
       for (const dx of [-0.35, 0, 0.35]) {

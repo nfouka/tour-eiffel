@@ -203,8 +203,11 @@ function flushInstances() {
     if (group.material.userData.depthMaterial) mesh.customDepthMaterial = group.material.userData.depthMaterial;
     const noShadow = group.material.userData.noShadow === true;
     const noCastShadow = group.material.userData.noCastShadow === true;
-    mesh.castShadow = !noShadow && !noCastShadow;
+    // Les petits objets (lod 2 et 3) ne portent pas d'ombre, sauf les promeneurs.
+    const small = group.lod >= 2 && group.geoName !== 'debout' && group.geoName !== 'assis';
+    mesh.castShadow = !noShadow && !noCastShadow && !small;
     mesh.receiveShadow = !noShadow;
+    mesh.renderOrder = group.material.userData.renderOrder || 0;
     mesh.computeBoundingSphere();
     if (group.lod >= 2) mesh.layers.set(1);
     scene.add(mesh);
