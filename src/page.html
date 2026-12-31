@@ -18,7 +18,30 @@
     #welcome p { margin: 0 0 24px; opacity: 0.8; }
     #enter { padding: 10px 22px; border: 1px solid rgba(255, 255, 255, 0.65); border-radius: 6px; background: rgba(0, 0, 0, 0.35); color: #fff; font: 16px system-ui, sans-serif; cursor: pointer; }
     #fade { position: fixed; inset: 0; z-index: 4; background: #000; opacity: 0; pointer-events: none; }
-    #loading { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: #000; color: #fff; font: 20px system-ui, sans-serif; }
+    /* Écran d'attente : animé seulement par transform et opacity, qui continuent pendant que Paris se construit. */
+    #loading { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; box-sizing: border-box; overflow: hidden; background: linear-gradient(#0b1026 0%, #2b2150 45%, #8a3f55 74%, #e08a4a 100%); color: #fff4e2; font: 16px system-ui, sans-serif; text-align: center; }
+    #loading .sun { position: absolute; left: 50%; bottom: -30vmin; width: 80vmin; height: 60vmin; margin-left: -40vmin; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 140, 0.85), rgba(255, 150, 80, 0)); animation: breathe 3.2s ease-in-out infinite alternate; }
+    #loading .tower { position: relative; width: 24vmin; height: 36vmin; }
+    #loading .tower svg { position: absolute; left: 0; top: 0; width: 24vmin; height: 36vmin; }
+    #loading .rise, #loading .rise svg { animation: 6s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
+    #loading .rise { position: absolute; inset: 0; overflow: hidden; animation-name: up; }
+    #loading .rise svg { animation-name: down; }
+    #loading h2 { position: relative; margin: 6px 0 0; font: 300 clamp(26px, 5vmin, 46px) Georgia, serif; letter-spacing: 0.04em; }
+    #loading .sub { position: relative; margin: 0; opacity: 0.8; }
+    #loading .steps { position: relative; width: 100%; height: 1.5em; color: #ffd9a0; }
+    #loading .steps span { position: absolute; left: 0; right: 0; opacity: 0; animation: step 8s linear infinite; }
+    #loading .steps span:nth-child(2) { animation-delay: 2s; }
+    #loading .steps span:nth-child(3) { animation-delay: 4s; }
+    #loading .steps span:nth-child(4) { animation-delay: 6s; }
+    #loading .bar { position: relative; width: min(320px, 70vw); height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+    #loading .bar i { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, #d98b45, #ffe3ae); animation: fill 9s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+    #loading .bar b { position: absolute; top: 0; bottom: 0; width: 30%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent); animation: shine 1.4s linear infinite; }
+    @keyframes breathe { from { transform: scale(0.92); opacity: 0.7; } to { transform: scale(1.08); opacity: 1; } }
+    @keyframes up { from { transform: translateY(92%); } to { transform: translateY(0); } }
+    @keyframes down { from { transform: translateY(-92%); } to { transform: translateY(0); } }
+    @keyframes step { 0% { opacity: 0; transform: translateY(6px); } 4%, 22% { opacity: 1; transform: none; } 26%, 100% { opacity: 0; transform: translateY(-6px); } }
+    @keyframes fill { from { transform: scaleX(0.02); } to { transform: scaleX(0.95); } }
+    @keyframes shine { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
   </style>
   <script type="importmap">
     {
@@ -42,7 +65,14 @@
     <button id="enter" type="button">Entrer</button>
   </div>
   <div id="fade"></div>
-  <div id="loading">Construction de Paris…</div>
+  <div id="loading" role="status">
+    <div class="sun"></div>
+    <div class="tower"><svg viewBox="0 0 120 180" fill="none" stroke="rgba(255, 228, 190, 0.22)" stroke-linejoin="round" aria-hidden="true"><path stroke-width="2.4" d="M8 176C34 138 47 96 54 46L57 14H63L66 46C73 96 86 138 112 176M36 176C40 148 80 148 84 176M60 14V2"/><path stroke-width="3.4" d="M29 138H91M43 102H77M53 46H67"/><path stroke-width="1.1" d="M20 160L44 138 60 158 76 138 100 160M33 132L60 104 87 132M33 138L77 102M87 138L43 102M46 96L72 66 50 46M74 96L48 66 70 46M54 44L65 26 56 14M66 44L55 26 64 14"/></svg><div class="rise"><svg viewBox="0 0 120 180" fill="none" stroke="#ffd08a" stroke-linejoin="round" aria-hidden="true"><path stroke-width="2.4" d="M8 176C34 138 47 96 54 46L57 14H63L66 46C73 96 86 138 112 176M36 176C40 148 80 148 84 176M60 14V2"/><path stroke-width="3.4" d="M29 138H91M43 102H77M53 46H67"/><path stroke-width="1.1" d="M20 160L44 138 60 158 76 138 100 160M33 132L60 104 87 132M33 138L77 102M87 138L43 102M46 96L72 66 50 46M74 96L48 66 70 46M54 44L65 26 56 14M66 44L55 26 64 14"/></svg></div></div>
+    <h2>Nous rebâtissons Paris pour vous</h2>
+    <p class="sub">330 mètres de fer, plus de 50 000 pièces assemblées en direct dans votre navigateur</p>
+    <div class="steps"><span>Rivetage de la Dame de fer…</span><span>Mise en eau de la Seine…</span><span>Plantation des arbres du Champ-de-Mars…</span><span>Allumage du coucher de soleil…</span></div>
+    <div class="bar"><i></i><b></b></div>
+  </div>
   <script type="module">/*__CODE__*/</script>
 </body>
 </html>
